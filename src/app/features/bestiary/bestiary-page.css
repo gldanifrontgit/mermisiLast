@@ -1,0 +1,188 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+
+.roster {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entry[aria-current='true'] {
+  border-color: var(--el);
+  box-shadow: 0 0 0 1px var(--el), 0 0 20px color-mix(in srgb, var(--el) 25%, transparent);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--el);
+  box-shadow: 0 0 10px var(--el);
+}
+
+.entry.locked .dot {
+  background: var(--stone-2);
+  box-shadow: none;
+}
+
+.names {
+  display: grid;
+  line-height: 1.3;
+}
+
+.name {
+  font-family: var(--font-head);
+  font-size: 14px;
+}
+
+.entry.locked .name {
+  color: var(--faint);
+  letter-spacing: 0.3em;
+}
+
+.sub {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.viewer {
+  position: relative;
+  height: min(70vh, 600px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--el) 35%, rgb(var(--copper-rgb) / 0.3));
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--el) 14%, transparent), var(--stage-bg) 65%);
+  cursor: grab;
+}
+
+.viewer-ui {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.viewer-ui > * {
+  pointer-events: auto;
+}
+
+.dossier {
+  padding: 22px;
+}
+
+.dossier h2 {
+  margin: 8px 0 2px;
+  font-size: 24px;
+}
+
+.epithet {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.lore {
+  color: var(--prose);
+  font-size: 14px;
+}
+
+.habitat {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.radar {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 12px auto 4px;
+  overflow: visible;
+}
+
+.radar .ring {
+  fill: none;
+  stroke: rgb(var(--copper-rgb) / 0.25);
+  stroke-width: 0.8;
+}
+
+.radar .axis {
+  stroke: rgb(var(--copper-rgb) / 0.2);
+  stroke-width: 0.8;
+}
+
+.radar .shape {
+  fill: rgb(var(--cyan-rgb) / 0.18);
+  stroke: var(--cyan);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 6px rgb(var(--cyan-rgb) / 0.6));
+  transition: all 0.5s ease;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+.stats dt {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 15px;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .dossier {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .roster {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .viewer {
+    height: 56vh;
+  }
+}

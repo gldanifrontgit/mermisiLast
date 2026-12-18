@@ -1,0 +1,221 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">{{ auth.user()?.email }}</span>
+      <h1>{{ auth.user()?.displayName }}</h1>
+      <p>{{ game.activeTitle() }} · დონე {{ game.level() }} · ესენცია {{ game.state().essence }}</p>
+    </div>
+    <button class="btn btn-ghost" type="button" (click)="logout()">გასვლა ციტადელიდან</button>
+  </header>
+
+  <section class="emblem-grid" aria-labelledby="emblem-title">
+    <div class="emblem-view">
+      <app-stage-host [factory]="factory" fallbackLabel="შენი გერბი" (ready)="onStage($event)" />
+      <span class="drag-hint mono" aria-hidden="true">გადაათრიე მოსაბრუნებლად</span>
+    </div>
+
+    <div appScaleLight class="editor">
+      <h2 id="emblem-title">გერბის სამჭედლო</h2>
+
+      <fieldset>
+        <legend class="field-label">ფარის ფორმა</legend>
+        <div class="options">
+          @for (s of shapes; track s.id) {
+            <button type="button" class="chip" [attr.aria-pressed]="draft().shape === s.id" (click)="patch({ shape: s.id })">
+              {{ s.name }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="field-label">ლითონი</legend>
+        <div class="options">
+          @for (m of metals; track m.id) {
+            <button
+              type="button"
+              class="swatch"
+              [style.--sw]="hex(m.color)"
+              [attr.aria-pressed]="draft().metal === m.id"
+              [attr.aria-label]="m.name"
+              [title]="m.name"
+              (click)="patch({ metal: m.id })"
+            ></button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="field-label">მინანქარი</legend>
+        <div class="options">
+          @for (e of enamels; track e.id) {
+            <button
+              type="button"
+              class="swatch"
+              [style.--sw]="hex(e.color)"
+              [attr.aria-pressed]="draft().enamel === e.id"
+              [attr.aria-label]="e.name"
+              [title]="e.name"
+              (click)="patch({ enamel: e.id })"
+            ></button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="field-label">რუნა</legend>
+        <div class="runes">
+          @for (r of runes; track r.id) {
+            <button type="button" class="rune" [attr.aria-pressed]="draft().rune === r.id" (click)="patch({ rune: r.id })" [title]="r.name">
+              <svg viewBox="-1 -1 2 2" aria-hidden="true">
+                @for (seg of r.segments; track $index) {
+                  <line [attr.x1]="seg[0]" [attr.y1]="seg[1]" [attr.x2]="seg[2]" [attr.y2]="seg[3]" />
+                }
+              </svg>
+              <span>{{ r.name }}</span>
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button class="btn btn-ghost btn-sm" type="button" (click)="resetEmblem()" [disabled]="!dirty()">გაუქმება</button>
+        <button class="btn btn-sm" type="button" (click)="saveEmblem()" [disabled]="!dirty()">შენახვა</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="two-col">
+    <section appScaleLight class="block" aria-labelledby="titles-title">
+      <h2 id="titles-title">ტიტულები</h2>
+      <ul class="titles">
+        @for (t of game.titles(); track t.id) {
+          <li [class.locked]="!t.isUnlocked">
+            <label>
+              <input
+                type="radio"
+                name="title"
+                [checked]="game.state().activeTitle === t.id"
+                [disabled]="!t.isUnlocked"
+                (change)="game.setTitle(t.id)"
+              />
+              <span class="tname">{{ t.name }}</span>
+              <span class="treq mono">{{ t.isUnlocked ? 'მოპოვებულია' : t.requirement }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section appScaleLight class="block" aria-labelledby="inv-title">
+      <h2 id="inv-title">ინვენტარი <span class="mono count">{{ game.state().inventory.length }}/{{ inventory().length }}</span></h2>
+      <ul class="inventory">
+        @for (item of inventory(); track item.id) {
+          <li>
+            <button
+              type="button"
+              class="slot"
+              [class]="'slot r-' + item.rarity"
+              [class.empty]="!item.owned"
+              [disabled]="!item.owned"
+              (click)="selected.set(item)"
+              [attr.aria-label]="item.owned ? item.name : 'ცარიელი სლოტი'"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="glyphs[item.glyph]" /></svg>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (selected(); as item) {
+        <div class="item-detail" [class]="'item-detail r-' + item.rarity" role="region" aria-live="polite">
+          <div>
+            <strong>{{ item.name }}</strong>
+            <span class="mono rarity">{{ rarityLabel[item.rarity] }}</span>
+          </div>
+          <p>{{ item.description }}</p>
+          <span class="mono src">წყარო: {{ item.source }}</span>
+          <button type="button" class="x" (click)="selected.set(null)" aria-label="დახურვა">×</button>
+        </div>
+      } @else {
+        <p class="hint">აირჩიე არტეფაქტი დეტალების სანახავად. ცარიელ სლოტებს მოგზაურობით და შელოცვებით შეავსებ.</p>
+      }
+    </section>
+  </div>
+
+  <div class="two-col">
+    <section appScaleLight class="block" aria-labelledby="settings-title">
+      <h2 id="settings-title">ანგარიშის პარამეტრები</h2>
+      <form [formGroup]="settings" (ngSubmit)="saveSettings()" novalidate>
+        <div class="field">
+          <label for="set-name">სახელი</label>
+          <input id="set-name" class="input" formControlName="displayName" [class.invalid]="invalid(settings.controls.displayName)" />
+          <span class="field-error">
+            @if (invalid(settings.controls.displayName)) {
+              3-დან 24 სიმბოლომდე
+            }
+          </span>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="set-motion">მოძრაობა</label>
+            <select id="set-motion" class="select" formControlName="motion">
+              <option value="system">სისტემის მიხედვით</option>
+              <option value="reduce">შემცირებული</option>
+              <option value="full">სრული</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-quality">გრაფიკა</label>
+            <select id="set-quality" class="select" formControlName="quality">
+              <option value="low">დაბალი</option>
+              <option value="medium">საშუალო</option>
+              <option value="high">მაღალი</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-cyan" type="submit" [disabled]="settings.pristine">შენახვა</button>
+      </form>
+    </section>
+
+    <section appScaleLight class="block" aria-labelledby="pw-title">
+      <h2 id="pw-title">პაროლის შეცვლა</h2>
+      <form [formGroup]="password" (ngSubmit)="changePassword()" novalidate>
+        <div class="field">
+          <label for="pw-current">მიმდინარე პაროლი</label>
+          <input id="pw-current" class="input" type="password" formControlName="current" autocomplete="current-password" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="pw-next">ახალი</label>
+            <input
+              id="pw-next"
+              class="input"
+              type="password"
+              formControlName="next"
+              autocomplete="new-password"
+              [class.invalid]="invalid(password.controls.next)"
+            />
+            <span class="field-error">
+              @if (invalid(password.controls.next)) {
+                მინიმუმ 8 სიმბოლო
+              }
+            </span>
+          </div>
+          <div class="field">
+            <label for="pw-confirm">გაიმეორე</label>
+            <input id="pw-confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password" />
+            <span class="field-error">
+              @if (password.hasError('mismatch') && password.controls.confirm.touched) {
+                არ ემთხვევა
+              }
+            </span>
+          </div>
+        </div>
+        @if (passwordError()) {
+          <p class="field-error" role="alert">{{ passwordError() }}</p>
+        }
+        <button class="btn" type="submit" [disabled]="passwordBusy()">{{ passwordBusy() ? 'მიმდინარეობს…' : 'შეცვლა' }}</button>
+      </form>
+    </section>
+  </div>
+</div>

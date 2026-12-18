@@ -1,0 +1,59 @@
+<section class="hero">
+  <app-stage-host [factory]="factory" fallbackLabel="ციტადელი სისხლიანი მთვარის ქვეშ" />
+  <div class="veil" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <div class="intro">
+      <span class="eyebrow">{{ moon.label }} · სავანე</span>
+      <h1>{{ greeting() }},<br /><span class="name">{{ auth.user()?.displayName }}</span></h1>
+      <p class="lead">ციტადელის ზარები ჩუმად რეკავს. ელვა სპილენძის მილებში მიედინება და დრაკონები შენს ბრძანებას ელიან.</p>
+
+      <div appScaleLight class="status-card">
+        <div class="status-head">
+          <div>
+            <span class="field-label">ტიტული</span>
+            <strong>{{ game.activeTitle() }}</strong>
+          </div>
+          <div class="level">
+            <span class="field-label">დონე</span>
+            <strong class="mono">{{ game.level() }}</strong>
+          </div>
+        </div>
+        <div class="bar" role="progressbar" aria-label="გამოცდილება" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="xpPercent()">
+          <span [style.width.%]="xpPercent()"></span>
+        </div>
+        <dl class="stats">
+          @for (stat of stats(); track stat.label) {
+            <div>
+              <dt>{{ stat.label }}</dt>
+              <dd class="mono">{{ stat.value }}</dd>
+            </div>
+          }
+          <div>
+            <dt>ესენცია</dt>
+            <dd class="mono essence">{{ game.state().essence }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <aside appScaleLight class="omen warm" aria-labelledby="omen-title">
+      <span class="eyebrow">დღის ნიშანი</span>
+      <h2 id="omen-title">{{ omen.title }}</h2>
+      <p>{{ omen.text }}</p>
+      <span class="seal" aria-hidden="true"></span>
+    </aside>
+  </div>
+</section>
+
+<nav class="page portals" aria-label="სწრაფი ნავიგაცია">
+  @for (portal of portals; track portal.path) {
+    <a appScaleLight class="portal" [class]="'portal tone-' + portal.tone" [routerLink]="portal.path">
+      <span class="ring" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path [attr.d]="portal.rune" /></svg>
+      </span>
+      <span class="ptitle">{{ portal.title }}</span>
+      <span class="ptext">{{ portal.text }}</span>
+    </a>
+  }
+</nav>

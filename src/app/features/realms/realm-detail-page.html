@@ -1,0 +1,78 @@
+@if (realm(); as realm) {
+  <div class="page detail">
+    <nav class="crumbs mono" aria-label="ნავიგაცია">
+      <a routerLink="/realms">← სამეფოები</a>
+      <span>
+        <a [routerLink]="['/realms', prev().id]">‹ {{ prev().name }}</a>
+        ·
+        <a [routerLink]="['/realms', next().id]">{{ next().name }} ›</a>
+      </span>
+    </nav>
+
+    <div class="layout">
+      <section class="viewport" [class.travelling]="travelling()">
+        @for (scene of scenes(); track scene.id) {
+          <app-stage-host [factory]="scene.factory" [fallbackLabel]="realm.name" />
+        }
+        <span class="hint mono" aria-hidden="true">გადაათრიე მოსაბრუნებლად · ბორბალი — მასშტაბი</span>
+      </section>
+
+      <article appScaleLight class="info" [class]="'info el-' + realm.element">
+        <span class="el-badge">{{ elementLabel[realm.element] }}</span>
+        <h1>{{ realm.name }}</h1>
+        <p class="epithet">{{ realm.epithet }}</p>
+
+        @for (para of realm.lore; track $index) {
+          <p class="lore">{{ para }}</p>
+        }
+
+        <dl class="facts">
+          <div>
+            <dt>საშიშროება</dt>
+            <dd class="mono">{{ realm.danger }} / 5</dd>
+          </div>
+          <div>
+            <dt>მოსახლეობა</dt>
+            <dd>{{ realm.population }}</dd>
+          </div>
+        </dl>
+
+        <h2>რესურსები</h2>
+        <ul class="tags">
+          @for (res of realm.resources; track res) {
+            <li class="tag">{{ res }}</li>
+          }
+        </ul>
+
+        <h2>მკვიდრნი</h2>
+        <ul class="denizens">
+          @for (c of denizens(); track c.id) {
+            <li>
+              @if (c.known) {
+                <a routerLink="/bestiary" [queryParams]="{ c: c.id }">{{ c.name }}</a>
+              } @else {
+                <span class="unknown">??? — ჯერ უცნობი არსება</span>
+              }
+            </li>
+          }
+        </ul>
+
+        <div class="travel">
+          @if (artifact(); as a) {
+            <p class="reward mono">
+              {{ visited() ? 'მიღებულია: ' : 'ჯილდო: ' }}<strong>{{ a.name }}</strong>
+            </p>
+          }
+          <button class="btn btn-cyan" type="button" (click)="travel()" [disabled]="travelling()">
+            {{ travelling() ? 'მოგზაურობა…' : visited() ? 'ხელახლა მოგზაურობა' : 'მოგზაურობა' }}
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+} @else {
+  <div class="page empty">
+    <h1>ეს სამეფო რუკაზე არ არსებობს</h1>
+    <a class="btn" routerLink="/realms">სამეფოებში დაბრუნება</a>
+  </div>
+}

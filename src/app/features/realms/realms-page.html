@@ -1,0 +1,64 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">ატლასი</span>
+      <h1>სამეფოები</h1>
+      <p>ოთხი ოლქი სისხლიანი მთვარის ქვეშ. თითოეულში მოგზაურობა ახალ არტეფაქტს და გამოცდილებას მოგიტანს.</p>
+    </div>
+    <div class="controls">
+      <div class="chips" role="group" aria-label="სტიქიის ფილტრი">
+        <button type="button" class="chip" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">ყველა</button>
+        @for (el of elements; track el) {
+          <button type="button" class="chip" [attr.aria-pressed]="filter() === el" (click)="filter.set(el)">
+            {{ elementLabel[el] }}
+          </button>
+        }
+      </div>
+      <label class="sort">
+        <span class="sr-only">დალაგება</span>
+        <select class="select" [value]="sort()" (change)="onSort($event)">
+          <option value="danger-asc">საშიშროება ↑</option>
+          <option value="danger-desc">საშიშროება ↓</option>
+          <option value="name">სახელით</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <div class="grid">
+    @for (realm of realms(); track realm.id) {
+      <a appScaleLight class="card" [routerLink]="['/realms', realm.id]" [class]="'card el-' + realm.element">
+        <div class="art" [style.--accent]="'#' + realm.palette.accent.toString(16).padStart(6, '0')" aria-hidden="true">
+          <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMax slice">
+            <path [attr.d]="silhouettes[realm.kind]" />
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta">
+            <span class="el-badge">{{ elementLabel[realm.element] }}</span>
+            @if (game.state().visited.includes(realm.id)) {
+              <span class="visited mono">✓ ნამყოფი</span>
+            }
+          </div>
+          <h2>{{ realm.name }}</h2>
+          <p class="epithet">{{ realm.epithet }}</p>
+          <div class="danger" [attr.aria-label]="'საშიშროება ' + realm.danger + ' / 5'">
+            <span class="field-label">საშიშროება</span>
+            <span class="marks" aria-hidden="true">
+              @for (on of dangerMarks(realm.danger); track $index) {
+                <i [class.on]="on"></i>
+              }
+            </span>
+          </div>
+          <ul class="resources" aria-label="რესურსები">
+            @for (res of realm.resources; track res) {
+              <li class="tag">{{ res }}</li>
+            }
+          </ul>
+        </div>
+      </a>
+    } @empty {
+      <p class="empty">ამ სტიქიის სამეფო ჯერ არ აღმოჩენილა.</p>
+    }
+  </div>
+</div>

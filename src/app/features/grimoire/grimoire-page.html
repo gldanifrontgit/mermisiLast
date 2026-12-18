@@ -1,0 +1,82 @@
+<div class="overlay" aria-hidden="true">
+  <app-stage-host [factory]="factory" (ready)="onStage($event)" />
+</div>
+
+<div class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">შელოცვების წიგნი</span>
+      <h1>გრიმუარი</h1>
+      <p>დახატე რუნა ერთი უწყვეტი ხაზით. ციტადელის სული შენს ხაზს ძველ ნიშნებს შეადარებს.</p>
+    </div>
+  </header>
+
+  <nav class="bookmarks" aria-label="შელოცვები">
+    @for (s of spells; track s.id; let i = $index) {
+      <button
+        type="button"
+        class="mark"
+        [class]="'mark el-' + s.element"
+        [class.locked]="!unlocked().includes(s.id)"
+        [attr.aria-current]="i === index() ? 'page' : null"
+        (click)="go(i)"
+      >
+        <span class="mono">{{ ['I', 'II', 'III', 'IV', 'V'][i] }}</span>
+        {{ unlocked().includes(s.id) ? s.incantation : '— ბეჭედი —' }}
+      </button>
+    }
+  </nav>
+
+  <div class="book" [class]="'book el-' + spell().element" [class.turn-next]="turning() === 'next'" [class.turn-prev]="turning() === 'prev'">
+    <div class="spine" aria-hidden="true"></div>
+
+    <section class="leaf left" aria-live="polite">
+      @if (isUnlocked()) {
+        <span class="eyebrow">{{ elementLabel[spell().element] }} · {{ ['I', 'II', 'III', 'IV', 'V'][index()] }}</span>
+        <h2>{{ spell().name }}</h2>
+        <p class="incantation display">{{ spell().incantation }}</p>
+        <svg class="glyph" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" />
+          @for (d of [glyphPath()]; track d) {
+            <path [attr.d]="d" />
+          }
+        </svg>
+        <p class="desc">{{ spell().description }}</p>
+        <p class="meta mono">გამოყენებულია: {{ casts() }}-ჯერ</p>
+      } @else {
+        <div class="sealed">
+          <span class="wax" aria-hidden="true"></span>
+          <h2>დალუქული გვერდი</h2>
+          <p>ეს გვერდი გაიხსნება, როცა <strong>{{ previous()?.name }}</strong> ერთხელ მაინც წარმატებით გამოიყენებ.</p>
+        </div>
+      }
+      <div class="pager">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="go(index() - 1)" [disabled]="index() === 0">‹ წინა</button>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="go(index() + 1)" [disabled]="index() === spells.length - 1">შემდეგი ›</button>
+      </div>
+    </section>
+
+    <section class="leaf right">
+      <div class="pad-wrap" [class.disabled]="!isUnlocked()">
+        <app-rune-pad
+          [guide]="isUnlocked() ? spell().glyph : []"
+          [color]="strokeColor()"
+          [disabled]="!isUnlocked()"
+          [label]="'დახატე რუნა: ' + spell().hint"
+          (stroke)="onStroke($event)"
+        />
+      </div>
+      <p class="hint">{{ isUnlocked() ? spell().hint : 'დალუქულ გვერდზე ხატვა შეუძლებელია.' }}</p>
+      @if (result(); as r) {
+        <p class="result" [class.ok]="r.ok" role="status">
+          {{ r.text }}
+          @if (r.creatureId) {
+            <a routerLink="/bestiary" [queryParams]="{ c: r.creatureId }">ბესტიარში ნახვა →</a>
+          }
+        </p>
+      }
+    </section>
+
+    <div class="turner" aria-hidden="true"></div>
+  </div>
+</div>

@@ -1,0 +1,87 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">მატიანე</span>
+      <h1>ქრონიკები</h1>
+      <p>ლეგენდები, მოვლენები და ციტადელის განახლებები — ჩაწერილი სისხლიანი მთვარის ყოველ ფაზაზე.</p>
+    </div>
+  </header>
+
+  <div appScaleLight class="filters" role="search">
+    <label class="search">
+      <span class="sr-only">ძებნა</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" /></svg>
+      <input class="input" type="search" placeholder="ძებნა ქრონიკებში…" [value]="searchText()" (input)="onSearch($event)" />
+    </label>
+    <div class="chips" role="group" aria-label="ტიპი">
+      @for (t of types; track t) {
+        <button type="button" class="chip" [class]="'chip t-' + t" [attr.aria-pressed]="type() === t" (click)="setType(t)">
+          {{ typeLabel[t] }}
+        </button>
+      }
+    </div>
+    <label>
+      <span class="sr-only">თეგი</span>
+      <select class="select" [value]="tag() ?? ''" (change)="onTag($event)">
+        <option value="">ყველა თეგი</option>
+        @for (t of tags; track t) {
+          <option [value]="t" [selected]="tag() === t">#{{ t }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span class="sr-only">დალაგება</span>
+      <select class="select" [value]="sort()" (change)="onSort($event)">
+        <option value="new">უახლესი</option>
+        <option value="old">უძველესი</option>
+      </select>
+    </label>
+  </div>
+
+  <p class="count mono" aria-live="polite">ნაპოვნია {{ entries().length }} ჩანაწერი</p>
+
+  <ol class="timeline">
+    @for (entry of entries(); track entry.id) {
+      <li [class]="'t-' + entry.type">
+        <span class="node" [attr.data-phase]="phaseOf(entry)" aria-hidden="true"></span>
+        <button type="button" appScaleLight class="entry" (click)="show(entry)">
+          <span class="meta mono">
+            <span class="type">{{ typeLabel[entry.type] }}</span>
+            <time [attr.datetime]="entry.date">{{ formatDate(entry.date) }}</time>
+          </span>
+          <span class="title">{{ entry.title }}</span>
+          <span class="excerpt">{{ entry.excerpt }}</span>
+          <span class="tags">
+            @for (t of entry.tags; track t) {
+              <span class="tag">#{{ t }}</span>
+            }
+          </span>
+        </button>
+      </li>
+    } @empty {
+      <li class="empty">
+        <p>მატიანე დუმს — ასეთი ჩანაწერი არ მოიძებნა.</p>
+        <button class="btn btn-sm" type="button" (click)="reset()">ფილტრების გასუფთავება</button>
+      </li>
+    }
+  </ol>
+</div>
+
+@if (open(); as entry) {
+  <div class="backdrop" (click)="close()" aria-hidden="true"></div>
+  <aside #drawer class="drawer" role="dialog" aria-modal="true" [attr.aria-labelledby]="'entry-' + entry.id" tabindex="-1">
+    <button type="button" class="close" (click)="close()" aria-label="დახურვა">×</button>
+    <span class="eyebrow">{{ typeLabel[entry.type] }} · {{ formatDate(entry.date) }}</span>
+    <h2 [id]="'entry-' + entry.id">{{ entry.title }}</h2>
+    <div class="ink">
+      @for (para of entry.body; track $index) {
+        <p [style.animation-delay.ms]="$index * 260">{{ para }}</p>
+      }
+    </div>
+    <div class="tags">
+      @for (t of entry.tags; track t) {
+        <span class="tag">#{{ t }}</span>
+      }
+    </div>
+  </aside>
+}

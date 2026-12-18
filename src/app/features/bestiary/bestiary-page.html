@@ -1,0 +1,85 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <span class="eyebrow">დრაკონების ბუნაგი · აღმოჩენილია {{ progress() }}</span>
+      <h1>ბესტიარი</h1>
+      <p>ციტადელის არსებები. უცნობები მხოლოდ ჩრდილად ჩანან — გრიმუარის მოხმობის წრით გამოიხმე ისინი.</p>
+    </div>
+    <div class="chips" role="group" aria-label="სტიქიის ფილტრი">
+      <button type="button" class="chip" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">ყველა</button>
+      @for (el of elements; track el) {
+        <button type="button" class="chip" [attr.aria-pressed]="filter() === el" (click)="filter.set(el)">{{ elementLabel[el] }}</button>
+      }
+    </div>
+  </header>
+
+  <div class="layout">
+    <ul class="roster" aria-label="არსებები">
+      @for (x of visible(); track x.id) {
+        <li>
+          <button
+            type="button"
+            appScaleLight
+            class="entry"
+            [class]="'entry el-' + x.element"
+            [class.locked]="!isKnown(x.id)"
+            [attr.aria-current]="x.id === selectedId() ? 'true' : null"
+            (click)="select(x.id)"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span class="names">
+              <span class="name">{{ isKnown(x.id) ? x.name : '???' }}</span>
+              <span class="sub mono">{{ isKnown(x.id) ? rarityLabel[x.rarity] : 'უცნობი არსება' }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+
+    <section class="viewer" [class]="'viewer el-' + creature().element">
+      <app-stage-host [factory]="factory" fallbackLabel="არსების მოდელი" (ready)="onReady($event)" />
+      <div class="viewer-ui">
+        <span class="el-badge">{{ known() ? elementLabel[creature().element] : '???' }}</span>
+        @if (known()) {
+          <button type="button" class="btn btn-cyan" (click)="breathe()">{{ breathLabel() }}</button>
+        } @else {
+          <a class="btn btn-ghost" routerLink="/grimoire">გრიმუარში მოხმობა →</a>
+        }
+      </div>
+    </section>
+
+    <article appScaleLight class="dossier" aria-live="polite">
+      @if (known()) {
+        <span class="eyebrow">{{ rarityLabel[creature().rarity] }}</span>
+        <h2>{{ creature().name }}</h2>
+        <p class="epithet">{{ creature().epithet }}</p>
+        <p class="lore">{{ creature().lore }}</p>
+        @if (habitat(); as h) {
+          <p class="habitat mono">ჰაბიტატი: <a [routerLink]="['/realms', h.id]">{{ h.name }}</a></p>
+        }
+      } @else {
+        <span class="eyebrow">ჩრდილი</span>
+        <h2>უცნობი არსება</h2>
+        <p class="lore">მატიანეში მხოლოდ მისი სილუეტია ჩახატული. ამბობენ, რომ მოხმობის წრე მას სინათლეზე გამოიყვანს.</p>
+      }
+
+      <svg class="radar" viewBox="0 0 200 200" role="img" [attr.aria-label]="known() ? 'მახასიათებლების დიაგრამა' : 'მახასიათებლები უცნობია'">
+        @for (ring of radar().rings; track $index) {
+          <polygon class="ring" [attr.points]="ring" />
+        }
+        @for (axis of radar().axes; track axis.key) {
+          <line class="axis" x1="100" y1="100" [attr.x2]="axis.end.split(',')[0]" [attr.y2]="axis.end.split(',')[1]" />
+        }
+        <polygon class="shape" [attr.points]="radar().shape" />
+      </svg>
+      <dl class="stats">
+        @for (axis of radar().axes; track axis.key) {
+          <div>
+            <dt>{{ statLabel[axis.key] }}</dt>
+            <dd class="mono">{{ axis.value ?? '??' }}</dd>
+          </div>
+        }
+      </dl>
+    </article>
+  </div>
+</div>
